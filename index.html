@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Score Sheet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16211d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Score Sheet">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="bar">
+  <button id="bGames">Games</button>
+  <button id="bTitle" aria-label="Game settings"></button>
+  <button id="bUndo">Undo</button>
+</header>
+<main>
+  <section id="sheet">
+    <div id="scroll"></div>
+    <div id="actions">
+      <button id="bPlayer">+ Player</button>
+      <button id="bRound">+ Round</button>
+    </div>
+  </section>
+  <section id="pad">
+    <div id="readout" aria-live="polite"><span id="rWho"></span><span id="rVal"></span></div>
+    <div id="keys">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="del" class="fn" aria-label="Backspace">⌫</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="neg" class="fn" aria-label="Switch between plus and minus">+/−</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="+" class="fn" aria-label="Add more points">+</button>
+      <button data-k="prev" class="fn" aria-label="Previous score">Back</button><button data-k="0">0</button><button data-k="next" class="go">Next</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="dPlayer">
+  <h2>Add players</h2>
+  <form id="fPlayer" class="row"><input id="iPlayer" placeholder="Name" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Player name"><button class="main">Add</button></form>
+  <p id="inGame"></p>
+  <div id="known"></div>
+  <button data-close class="wide">Done</button>
+</dialog>
+
+<dialog id="dEdit">
+  <h2>Player</h2>
+  <form id="fEdit" class="row"><input id="iEdit" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Player name"><button class="main">Save</button></form>
+  <div class="row"><button id="eLeft">Move left</button><button id="eRight">Move right</button></div>
+  <button id="eDel" class="wide danger">Remove player</button>
+  <button data-close class="wide">Cancel</button>
+</dialog>
+
+<dialog id="dRound">
+  <h2 id="rTitle"></h2>
+  <button id="rDel" class="wide danger">Delete this round</button>
+  <button data-close class="wide">Cancel</button>
+</dialog>
+
+<dialog id="dGame">
+  <h2>This game</h2>
+  <form id="fGame" class="row"><input id="iGame" maxlength="30" placeholder="Name this game" autocomplete="off" enterkeyhint="done" aria-label="Game name"><button class="main">Save</button></form>
+  <div class="seg"><button id="hiWins">High score wins</button><button id="loWins">Low score wins</button></div>
+  <button data-close class="wide">Close</button>
+</dialog>
+
+<dialog id="dGames">
+  <h2>Games</h2>
+  <div class="row"><button id="nSame" class="main">New game, same players</button><button id="nBlank">New, empty</button></div>
+  <div id="list"></div>
+  <button data-close class="wide">Close</button>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
