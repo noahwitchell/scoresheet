@@ -49,6 +49,7 @@
 <dialog id="dEdit">
   <h2>Player</h2>
   <form id="fEdit" class="row"><input id="iEdit" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Player name"><button class="main">Save</button></form>
+  <p class="hint">You can also drag names along the top to reorder them.</p>
   <div class="row"><button id="eLeft">Move left</button><button id="eRight">Move right</button></div>
   <button id="eDel" class="wide danger">Remove player</button>
   <button data-close class="wide">Cancel</button>
@@ -62,16 +63,47 @@
 
 <dialog id="dGame">
   <h2>This game</h2>
-  <form id="fGame" class="row"><input id="iGame" maxlength="30" placeholder="Name this game" autocomplete="off" enterkeyhint="done" aria-label="Game name"><button class="main">Save</button></form>
+  <form id="fGame" class="row"><input id="iGame" maxlength="30" placeholder="Name this game" autocomplete="off" enterkeyhint="done" aria-label="Game name"><button class="main">Done</button></form>
   <div class="seg"><button id="hiWins">High score wins</button><button id="loWins">Low score wins</button></div>
-  <button data-close class="wide">Close</button>
+  <label class="row field">Ends when someone reaches<input id="iTarget" inputmode="numeric" maxlength="7" placeholder="No limit" autocomplete="off"></label>
+  <button id="gSave" class="wide">Save as a preset</button>
 </dialog>
 
 <dialog id="dGames">
-  <h2>Games</h2>
-  <div class="row"><button id="nSame" class="main">New game, same players</button><button id="nBlank">New, empty</button></div>
+  <div class="head"><h2>New game</h2><button id="pNew">+ Preset</button><button id="pEdit">Edit</button></div>
+  <p id="pHint" class="hint"></p>
+  <div id="presets"></div>
+  <div class="row"><button id="nSame">Play again</button><button id="nBlank">Blank sheet</button></div>
+  <h2>Saved games</h2>
   <div id="list"></div>
   <button data-close class="wide">Close</button>
+</dialog>
+<dialog id="dPart">
+  <h2>What you’re tracking</h2>
+  <form id="fPart">
+    <input id="tName" maxlength="24" placeholder="Name" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Name">
+    <label class="row field">Points for each one<input id="tEach" maxlength="6" placeholder="1" autocomplete="off" enterkeyhint="done"></label>
+    <button class="main wide">Save</button>
+  </form>
+  <div class="row"><button id="tAdd">+ Add another</button><button id="tDel" class="danger">Remove</button></div>
+  <button data-close class="wide">Cancel</button>
+</dialog>
+
+<dialog id="dPreset">
+  <h2 id="pTitle"></h2>
+  <form id="fPreset">
+    <input id="pName" maxlength="30" placeholder="Game name" autocomplete="off" autocapitalize="words" aria-label="Game name">
+    <div class="seg"><button type="button" id="pHigh">High score wins</button><button type="button" id="pLow">Low score wins</button></div>
+    <label class="row field">Ends when someone reaches<input id="pTarget" inputmode="numeric" maxlength="7" placeholder="No limit" autocomplete="off"></label>
+    <div class="field2"><span>Things to track</span><span>Points each</span></div>
+    <div id="pParts"></div>
+    <button type="button" id="pAdd">+ Add something to track</button>
+    <p class="hint">Leave this empty for one plain score per round.</p>
+    <label>Rounds<textarea id="pRounds" rows="3" placeholder="As many as you need"></textarea></label>
+    <p class="hint">Type a number, like 18, or name each round with commas between: Ones, Twos, Threes. Leave it empty to add rounds as you go, or use 1 to score once at the end.</p>
+    <button class="main wide">Save preset</button>
+  </form>
+  <div class="row"><button id="pDel" class="danger">Delete preset</button><button data-close>Cancel</button></div>
 </dialog>
 <script src="app.js"></script>
 </body>
