@@ -52,13 +52,14 @@ function draw(follow) {
   if (!G.players.length) {
     $('scroll').innerHTML = '<div class="empty"><b>Who’s playing?</b>Tap + Player to add a column for each person.</div>';
   } else {
-    $('scroll').innerHTML = `<table style="min-width:${44 + G.players.length * 72}px"><thead><tr><th class="r"></th>` +
+    $('scroll').innerHTML = `<table><thead><tr><th class="r"></th>` +
       G.players.map((p, i) => `<th class="p${lead.includes(p) ? ' lead' : ''}" style="--c:${p.color}"><button data-p="${i}"><span>${esc(p.name)}</span><strong>${show(total(G, p))}</strong></button></th>`).join('') +
       '</tr></thead><tbody>' + G.rounds.map((r, ri) => `<tr><th class="r"><button data-round="${ri}" aria-label="Round ${ri + 1}">${ri + 1}</button></th>` +
         G.players.map((p, pi) => {
           const v = val(r[p.id]), on = sel && sel.r === ri && sel.p === pi;
           return `<td class="${on ? 'sel' : ''}${v < 0 ? ' minus' : ''}"><button data-c="${ri},${pi}" aria-label="${esc(p.name)}, round ${ri + 1}${v === null ? ', blank' : ', ' + v}">${v === null ? '' : show(v)}</button></td>`;
         }).join('') + '</tr>').join('') + '</tbody></table>';
+    fit();
   }
   document.querySelectorAll('#keys button').forEach(b => b.disabled = !sel);
   if (sel) {
@@ -69,11 +70,26 @@ function draw(follow) {
   } else $('rWho').textContent = $('rVal').textContent = '';
   save();
 }
-function reveal() { // keep the selected score clear of the pinned header and round column
+const pen = document.createElement('canvas').getContext('2d');
+const widest = (list, weight) => { // width of the longest string, per pixel of font size
+  pen.font = `${weight} 100px ${getComputedStyle(document.body).fontFamily}`;
+  return Math.max(...list.map(t => pen.measureText(String(t).replace(/\d/g, '0')).width)) / 97;
+};
+function fit() { // every player always fits across the screen: size the text to the column, never scroll sideways
+  const box = $('scroll'), t = box.querySelector('table'), n = G.players.length;
+  const rounds = n > 5 ? 28 : 44, w = (box.clientWidth - rounds) / n;
+  const totals = widest(['000', ...G.players.map(p => show(total(G, p)))], 700);
+  const scores = widest(['000', ...G.rounds.flatMap(r => G.players.map(p => val(r[p.id])).filter(v => v !== null).map(show))], 500);
+  const big = Math.min(26, (w - 5) / (totals * .95)), long = widest(G.players.map(p => p.name), 600), name = Math.min(15, (w - 6) / long);
+  t.classList.toggle('tall', name < 11); // names that would get too small turn on their side instead
+  const set = (k, v) => t.style.setProperty(k, v + 'px');
+  set('--rounds', rounds); set('--big', big); set('--score', Math.min(21, (w - 6) / scores));
+  set('--name', name < 11 ? Math.max(10, Math.min(15, w - 6, 88 / long)) : name); set('--pad', Math.max(0, Math.min(8, (w - big * totals * .95) / 2 - 1)));
+}
+function reveal() { // keep the selected score clear of the pinned header
   const box = $('scroll'), b = box.getBoundingClientRect(), td = box.querySelector('td.sel').getBoundingClientRect();
-  const top = b.top + box.querySelector('thead').offsetHeight, left = b.left + 44;
+  const top = b.top + box.querySelector('thead').offsetHeight;
   if (td.top < top) box.scrollTop -= top - td.top; else if (td.bottom > b.bottom) box.scrollTop += td.bottom - b.bottom;
-  if (td.left < left) box.scrollLeft -= left - td.left; else if (td.right > b.right) box.scrollLeft += td.right - b.right;
 }
 
 function addRound() { mark(); G.rounds.push({}); sel = { r: G.rounds.length - 1, p: 0 }; fresh = true; draw(true); }
@@ -123,7 +139,6 @@ function addPlayer(name) {
   G.players.push({ id: uid(), name, color: COLORS.find(c => !used.includes(c)) || COLORS[G.players.length % COLORS.length] });
   S.known = [name, ...S.known.filter(n => n.toLowerCase() !== name.toLowerCase())].slice(0, 16);
   clamp(); draw(); drawKnown();
-  $('scroll').scrollLeft = 1e6;
 }
 function drawKnown() {
   const here = G.players.map(p => p.name.toLowerCase());
@@ -205,7 +220,7 @@ addEventListener('keydown', e => {
   k ? press(k) : move(...a);
 });
 
-addEventListener('resize', () => { if (sel) reveal(); }); // turning the phone
+addEventListener('resize', () => { if (G.players.length) fit(); if (sel) reveal(); }); // turning the phone
 
 load(); draw(true);
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
